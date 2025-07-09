@@ -15,6 +15,7 @@ namespace BankSim.Domain.Entities
         public string Email { get; set; } = null!;
         public string IdentityNumber { get; set; } = null!;
         public string Phone { get; set; } = null!;
+        public string Password { get; set; } = null!;
 
         public ICollection<Account> Accounts { get; set; } = new List<Account>();
 
