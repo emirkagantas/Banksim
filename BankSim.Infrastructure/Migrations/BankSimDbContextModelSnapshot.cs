@@ -33,6 +33,9 @@ namespace BankSim.Infrastructure.Migrations
                     b.Property<decimal>("Balance")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("Currency")
+                        .HasColumnType("int");
+
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
@@ -89,6 +92,12 @@ namespace BankSim.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ConvertedAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ExchangeRate")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("FromAccountId")
