@@ -14,6 +14,14 @@ namespace BankSim.NotificationService
     {
         public static void Main()
         {
+            var smtpUser = Environment.GetEnvironmentVariable("BANKSIM_SMTP_USER");
+            var smtpPassword = Environment.GetEnvironmentVariable("BANKSIM_SMTP_PASSWORD");
+            if (string.IsNullOrWhiteSpace(smtpUser) || string.IsNullOrWhiteSpace(smtpPassword))
+            {
+                Console.WriteLine("BANKSIM_SMTP_USER ve BANKSIM_SMTP_PASSWORD ortam değişkenlerini tanımlayın.");
+                return;
+            }
+
             var factory = new ConnectionFactory() { HostName = "localhost" };
             using var connection = factory.CreateConnection();
             using var channel = connection.CreateModel();
@@ -38,11 +46,11 @@ namespace BankSim.NotificationService
               
                 using var smtp = new SmtpClient("smtp.gmail.com", 587)
                 {
-                    Credentials = new System.Net.NetworkCredential("e.kagantas06@gmail.com", "BURAYA_UYGULAMA_SIFRESI"),
+                    Credentials = new System.Net.NetworkCredential(smtpUser, smtpPassword),
                     EnableSsl = true
                 };
 
-                var mail = new MailMessage("e.kagantas06@gmail.com", message!.To)
+                var mail = new MailMessage(smtpUser, message!.To)
                 {
                     Subject = message.Subject,
                     Body = message.Body

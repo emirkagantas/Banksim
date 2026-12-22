@@ -88,7 +88,7 @@ builder.Services.AddHttpClient<IExchangeRateService, ExchangeRateService>();
 builder.Services.AddHttpClient("InvoiceAPI", client =>
 {
     client.BaseAddress = new Uri("https://localhost:7035"); 
-    client.DefaultRequestHeaders.Add("X-Internal-Api-Key", "YEREL_INTERNAL_API_KEY");
+    client.DefaultRequestHeaders.Add("X-Internal-Api-Key", builder.Configuration["InternalApiKey"]!);
 });
 
 

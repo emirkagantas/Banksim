@@ -16,22 +16,16 @@ The solution also includes a separate Invoice.API service for managing and payin
 ---
 
 ## Project Structure
+```
 BankSim.sln
--
-+¦¦ BankSim.API            # Main banking API (accounts, transactions, authentication)
-
-+¦¦ BankSim.Application    # Business logic and services
-
-+¦¦ BankSim.Domain         # Entities, enums, interfaces
-
-+¦¦ BankSim.Infrastructure # Data access layer (EF Core, repositories)
-
-+¦¦ BankSim.Ui             # MVC-based frontend
-
-+¦¦ Invoice.API            # Independent API for invoice management
-
-L¦¦ BankSim.Tests          # Unit tests (xUnit + Moq + InMemoryDb)
-
+├── BankSim.API            # Main banking API (accounts, transactions, authentication)
+├── BankSim.Application    # Business logic and services
+├── BankSim.Domain         # Entities, enums, interfaces
+├── BankSim.Infrastructure # Data access layer (EF Core, repositories)
+├── BankSim.Ui             # MVC-based frontend
+├── Invoice.API            # Independent API for invoice management
+└── BankSim.Tests          # Unit tests (xUnit + Moq + InMemoryDb)
+```
 
 ---
 
@@ -80,14 +74,26 @@ dotnet test
 3. Set up the database:
    dotnet ef database update --project BankSim.Infrastructure
 
-4. Run the APIs:
+4. Set your own keys (never commit real values).
+   The values in appsettings.json are placeholders. Use user-secrets for the API:
+   cd Banksim.API
+   dotnet user-secrets init
+   dotnet user-secrets set "Jwt:Key" "<at least 32 characters>"
+   dotnet user-secrets set "ExchangeRateApi:ApiKey" "<your exchangerate.host key>"
+   cd ..
+
+   For the notification service, set these environment variables (PowerShell):
+   $env:BANKSIM_SMTP_USER = "<your gmail address>"
+   $env:BANKSIM_SMTP_PASSWORD = "<gmail app password>"
+
+5. Run the APIs:
    dotnet run --project BankSim.API
    dotnet run --project Invoice.API
 
-5. Run the UI:
+6. Run the UI:
    dotnet run --project BankSim.Ui
 
-6. Open in browser:
+7. Open in browser:
    - BankSim API Swagger: https://localhost:7291/swagger
    - Invoice API Swagger: https://localhost:7035/swagger
    - UI: https://localhost:7284
