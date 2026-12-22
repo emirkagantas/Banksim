@@ -1,4 +1,5 @@
-﻿using BankSim.Application.DTOs;
+﻿using BankSim.API.Extensions;
+using BankSim.Application.DTOs;
 using BankSim.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,6 +21,9 @@ namespace BankSim.API.Controllers
         [HttpGet("customer/{customerId}")]
         public async Task<IActionResult> GetByCustomerId(int customerId)
         {
+            if (!User.IsCustomer(customerId))
+                return Forbid();
+
             var accounts = await _accountService.GetByCustomerIdAsync(customerId);
             return Ok(accounts);
         }
@@ -29,7 +33,7 @@ namespace BankSim.API.Controllers
         public async Task<IActionResult> Get(int id)
         {
             var account = await _accountService.GetByIdAsync(id);
-            if (account == null)
+            if (account == null || !User.IsCustomer(account.CustomerId))
                 return NotFound(new { message = "Hesap bulunamadı." });
             return Ok(account);
         }
@@ -38,6 +42,9 @@ namespace BankSim.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateAccountDto dto)
         {
+            if (!User.IsCustomer(dto.CustomerId))
+                return Forbid();
+
             await _accountService.CreateAsync(dto);
             return Ok(new { message = "Hesap başarıyla oluşturuldu." });
         }
@@ -46,6 +53,10 @@ namespace BankSim.API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
+            var account = await _accountService.GetByIdAsync(id);
+            if (account == null || !User.IsCustomer(account.CustomerId))
+                return NotFound(new { message = "Hesap bulunamadı." });
+
             await _accountService.DeleteAsync(id);
             return NoContent();
         }
@@ -55,7 +66,7 @@ namespace BankSim.API.Controllers
         public async Task<IActionResult> GetBalance(int id)
         {
             var account = await _accountService.GetByIdAsync(id);
-            if (account == null)
+            if (account == null || !User.IsCustomer(account.CustomerId))
                 return NotFound(new { message = "Hesap bulunamadı." });
             return Ok(new { account.IBAN, account.Balance });
         }
@@ -67,13 +78,19 @@ namespace BankSim.API.Controllers
             var account = await _accountService.GetByIbanAsync(iban);
             if (account == null)
                 return NotFound();
-            return Ok(account);
+
+            // Transfer ekranı alıcıyı IBAN ile bulur; başkasının bakiyesi dönmemeli.
+            return Ok(new { account.Id, account.IBAN, account.Currency });
         }
 
         [Authorize]
         [HttpPost("deduct")]
         public async Task<IActionResult> DeductBalance([FromBody] DeductBalanceRequest dto)
         {
+            var account = await _accountService.GetByIdAsync(dto.AccountId);
+            if (account == null || !User.IsCustomer(account.CustomerId))
+                return NotFound(new { message = "Hesap bulunamadı." });
+
             var (success, error) = await _accountService.DeductBalanceAsync(dto.AccountId, dto.Amount);
             if (!success)
                 return BadRequest(error);

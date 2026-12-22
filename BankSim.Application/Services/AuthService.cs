@@ -68,11 +68,10 @@ namespace BankSim.Application.Services
 
         public async Task<string?> LoginAsync(LoginDto dto)
         {
-            var hashed = PasswordHasher.HashPassword(dto.Password);
             var user = (await _customerRepository.GetAllAsync())
-                        .FirstOrDefault(x => x.Email == dto.Email && x.Password == hashed);
+                        .FirstOrDefault(x => x.Email == dto.Email);
 
-            if (user == null)
+            if (user == null || !PasswordHasher.VerifyPassword(dto.Password, user.Password))
                 return null;
 
             var tokenHandler = new JwtSecurityTokenHandler();

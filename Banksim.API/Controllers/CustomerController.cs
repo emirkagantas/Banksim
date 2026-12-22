@@ -1,4 +1,5 @@
-﻿using BankSim.Application.DTOs;
+﻿using BankSim.API.Extensions;
+using BankSim.Application.DTOs;
 using BankSim.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,14 +21,18 @@ namespace BankSim.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
+            // Yönetici rolü olmadığı için herkes yalnızca kendi kaydını görür.
             var customers = await _service.GetAllAsync();
-            return Ok(customers);
+            return Ok(customers.Where(c => User.IsCustomer(c.Id)));
         }
 
         [Authorize]
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
+            if (!User.IsCustomer(id))
+                return Forbid();
+
             var customer = await _service.GetByIdAsync(id);
             if (customer == null)
                 return NotFound(new { message = "Müşteri bulunamadı." });
@@ -47,6 +52,9 @@ namespace BankSim.API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateCustomerDto dto)
         {
+            if (!User.IsCustomer(id))
+                return Forbid();
+
             await _service.UpdateAsync(id, dto);
             return NoContent();
         }
@@ -55,6 +63,9 @@ namespace BankSim.API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
+            if (!User.IsCustomer(id))
+                return Forbid();
+
             await _service.DeleteAsync(id);
             return NoContent();
         }

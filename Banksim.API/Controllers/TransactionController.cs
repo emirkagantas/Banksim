@@ -1,4 +1,5 @@
-﻿using BankSim.Application.DTOs;
+﻿using BankSim.API.Extensions;
+using BankSim.Application.DTOs;
 using BankSim.Application.Services;
 using BankSim.Application.Utils;
 using Microsoft.AspNetCore.Authorization;
@@ -21,10 +22,19 @@ namespace BankSim.API.Controllers
             _accountService = accountService;
         }
 
+        private async Task<bool> OwnsAccountAsync(int accountId)
+        {
+            var account = await _accountService.GetByIdAsync(accountId);
+            return account != null && User.IsCustomer(account.CustomerId);
+        }
+
         [Authorize]
         [HttpPost]
         public async Task<IActionResult> Transfer([FromBody] TransactionDto dto)
         {
+            if (!await OwnsAccountAsync(dto.FromAccountId))
+                return NotFound(new { message = "Hesap bulunamadı." });
+
             await _transactionService.TransferAsync(dto);
             return Ok(new { message = "Para transferi başarılı." });
         }
@@ -33,6 +43,9 @@ namespace BankSim.API.Controllers
         [HttpGet("account/{accountId}")]
         public async Task<IActionResult> GetByAccount(int accountId)
         {
+            if (!await OwnsAccountAsync(accountId))
+                return NotFound(new { message = "Hesap bulunamadı." });
+
             var transactions = await _transactionService.GetByAccountIdAsync(accountId);
             return Ok(transactions);
         }
@@ -41,6 +54,9 @@ namespace BankSim.API.Controllers
         [HttpGet("account/{accountId}/summary")]
         public async Task<IActionResult> GetMiniStatement(int accountId)
         {
+            if (!await OwnsAccountAsync(accountId))
+                return NotFound(new { message = "Hesap bulunamadı." });
+
             var list = await _transactionService.GetByAccountIdAsync(accountId);
             var sorted = list
                 .OrderByDescending(t => t.TransactionDate)
@@ -54,6 +70,9 @@ namespace BankSim.API.Controllers
         public async Task<IActionResult> GetByFilter([FromBody] TransactionFilterDto filter)
         {
 
+            if (!await OwnsAccountAsync(filter.accountId))
+                return NotFound(new { message = "Hesap bulunamadı." });
+
             var list = await _transactionService.GetByFilterAsync(filter);
             return Ok(list);
         }
@@ -62,6 +81,9 @@ namespace BankSim.API.Controllers
         [HttpPost("export-excel")]
         public async Task<IActionResult> ExportToExcel([FromBody] TransactionFilterDto filter)
         {
+            if (!await OwnsAccountAsync(filter.accountId))
+                return NotFound(new { message = "Hesap bulunamadı." });
+
             var exportList = await _transactionService.GetExportListAsync(filter);
             var fileContent = ExcelExportHelper.ExportTransactions(exportList);
 
@@ -83,6 +105,9 @@ namespace BankSim.API.Controllers
         [HttpPost("export-pdf")]
         public async Task<IActionResult> ExportToPdf([FromBody] TransactionFilterDto filter)
         {
+            if (!await OwnsAccountAsync(filter.accountId))
+                return NotFound(new { message = "Hesap bulunamadı." });
+
             var exportList = await _transactionService.GetExportListAsync(filter);
             var fileContent = PdfExportHelper.ExportTransactions(exportList);
 
