@@ -12,6 +12,8 @@ The solution also includes a separate Invoice.API service for managing and payin
 - SQL Server
 - Redis Server (must be running before starting the project)
   Default: localhost:6379
+- RabbitMQ Server (required for transfer notifications and tests)
+  Default: localhost:5672
 
 ---
 
